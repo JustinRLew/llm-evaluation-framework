@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Release review | LLM reliability</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.48 system-ui,sans-serif;background:#f5f6fa;color:#172644}
+header{background:#152440;color:white}
+nav,main{width:min(1190px,93%);margin:auto}
+nav,.line,.controls,.item>div,.summary{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{min-height:64px;padding:10px 0}nav strong{font-size:19px}nav strong:before{content:'∿';display:inline-block;background:#bdb6ff;color:#282162;text-align:center;width:30px;border-radius:9px;margin-right:10px}
+nav span{color:#cbc9f9;margin-right:auto;font-size:14px}
+nav a{color:white;text-decoration:none}main{padding:30px 0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.04em;line-height:1.25}
+h2{font-size:19px;letter-spacing:-.02em}h3{font-size:16px}p{margin-top:6px;color:#51617b}
+span,div,p,h1,code{overflow-wrap:anywhere}small{font-size:12px;font-weight:650;letter-spacing:.06em}
+button,input,select,textarea,.file{font:inherit;color:inherit;border-radius:8px;padding:9px 12px;border:1px solid #ccd4e1;background:white;max-width:100%}
+button,.file,select,summary{cursor:pointer}button:hover,.file:hover{background:#eff1ff}
+button:focus-visible,.file:focus-within{outline:3px solid #736ad7}.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.primary{background:#5543b9;color:white;border-color:#5543b9;font-weight:600}.primary:hover{background:#45399a}
+.summary{margin:22px 0 16px;padding:19px 23px;background:#fff3ea;border:1px solid #f5d2b6;border-radius:14px;color:#8f3510}
+.summary.pass{background:#e4faf2;border-color:#c1e9dc;color:#036854}
+#verdict{font-weight:800;font-size:21px;letter-spacing:.03em}#why{margin-right:auto}
+.summary button{color:inherit;border-color:currentColor;font-weight:600;background:transparent}
+#metrics,.grid,.pair{display:grid;gap:16px}
+#metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:22px}
+#metrics>div,section{border:1px solid #dde2ef;background:white;border-radius:14px;box-shadow:0 2px 6px #18284604}
+#metrics>div{padding:17px 20px;color:#536383;font-size:14px}
+#metrics strong{display:block;font-size:28px;color:#172644;letter-spacing:-.035em;margin:3px 0 7px}
+#metrics b{margin-right:6px}.bad{color:#ac3418}.good{color:#007060}
+.grid{grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr);align-items:start}
+section{overflow:hidden}.pad{padding:20px 22px}
+.item{border:0;border-top:1px solid #e0e4ed;border-radius:0;width:100%;text-align:left;padding:15px 21px}
+.item[aria-pressed=true]{background:#f1efff;box-shadow:inset 4px 0 #6859cd}
+.item p{font-size:14px;color:#36465e}
+.tag{background:#e9edf6;border-radius:50px;padding:4px 10px;font-size:12px;font-weight:650;color:#46577a}
+.regression,.fail{background:#ffebe4;color:#a93316}
+.fixed,.pass{background:#e0f6ef;color:#046457}
+#question{font-size:21px;margin:10px 0}
+#targets{background:#f4f6fb;padding:12px;border-radius:9px;margin:12px 0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.pair>div{border:1px solid #dce1ef;border-radius:11px;padding:14px}
+.pair strong{font-size:21px;display:block;margin:6px 0}
+.pair p,details p,footer{font-size:14px}
+details{border-top:1px solid #dfe4ee;padding:13px 0}summary{color:#483ca1;font-weight:650}
+code{color:#3b3392}textarea{display:block;width:100%;margin:12px 0}
+dialog{border:0;border-radius:14px;color:inherit;padding:22px;width:min(600px,94%)}
+dialog::backdrop{background:#14234788}
+#rules>div{padding:12px 0;border-bottom:1px solid #e1e6ee}
+#rules p{margin-top:0}footer{margin:20px 0;color:#59677d}
+#more{margin-top:20px}#more .line{border-top:1px solid #dfe4ef;padding:9px 0}
+#status{color:#a93316}
+@media(max-width:810px){.grid{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr;gap:9px}#metrics>div,.pad,.item{padding:14px}nav span{display:none}#metrics strong{font-size:23px}.pair{grid-template-columns:1fr}.summary{padding:16px}main{padding-top:19px}}
+</style>
+<header><nav><strong>LLM reliability</strong><span id="origin">Synthetic example</span><a href="https://github.com/JustinRLew/llm-evaluation-framework">View source →</a></nav></header>
+<main>
+<div class="line"><div><h1>Release comparison</h1><p id="versions">Loading paired observations…</p></div>
+<div class="controls"><label class="file">Open report<input id="file" type="file" accept=".json"></label><button id="save" class="primary">Export review</button></div></div>
+<p role="alert" id="status"></p>
+<div class="summary" id="summary"><span id="verdict"></span><span id="why"></span><button id="gates">View release gates →</button></div>
+<div id="metrics"></div>
+<div class="grid">
+<section><div class="line pad"><h2>Test cases</h2><select aria-label="Filter changes" id="filter"><option>All cases</option><option>Regression</option><option>Fixed</option><option>Passed</option><option>Still failing</option></select></div><div id="cases"></div></section>
+<section class="pad" id="inspector"><div class="line"><small id="category"></small><select aria-label="Repeat" id="repeat"></select></div>
+<h2 id="question"></h2><div id="targets"></div><div class="pair" id="comparison"></div>
+<details open><summary>Source passages</summary><div id="passages"></div></details>
+<details><summary>Human review</summary>
+<p>Save a note for the selected repeat. Export before refreshing. Notes never change the gate.</p>
+<textarea id="note" aria-label="Review note" maxlength="1200" placeholder="What should change before release?"></textarea>
+<div class="line"><select id="vote" aria-label="Reviewer verdict"><option>Needs investigation</option><option>Agree with score</option><option>Dispute score</option></select><button id="record">Save note</button></div><p role="status" id="saved"></p></details>
+</section>
+</div>
+<section class="pad" id="more"><h2>Quality breakdown</h2><p>Baseline → candidate</p><div id="breakdown"></div></section>
+<footer>Recorded traces only. A grounded pass requires an accepted answer and the exact supporting citation set in retrieval. No live model calls. Reports and notes stay in this tab.</footer>
+</main>
+<dialog id="modal"><div class="line"><h2>Release gates</h2><button id="close">Close</button></div><p>All seven checks must pass. Thresholds are shown beside actual values.</p><div id="rules"></div></dialog>
+<script src="dashboard.js" defer></script>
+</html>
