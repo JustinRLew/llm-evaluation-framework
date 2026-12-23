@@ -52,7 +52,7 @@ jobs:
           export CHROME="$(which google-chrome)"
           export FFMPEG=$(python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())')
           python demo.py
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: site
@@ -69,4 +69,4 @@ jobs:
       id-token: write
     steps:
       - id: site
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
